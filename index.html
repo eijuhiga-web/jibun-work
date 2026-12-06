@@ -1,0 +1,442 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>じぶん発見ワーク ― 自己理解アプリ</title>
+<style>
+  :root{
+    color-scheme:light;
+    --bg:#FAF6EF; --ink:#2F3A4A; --acc:#CE8468; --sage:#A9CFA0; --sage-d:#5E8F68;
+    --line:#D9D4CC; --card:#FFFFFF; --soft:#F0EADF;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0;padding:0;}
+  body{
+    font-family:"UD Digi Kyokasho NK-R","UD デジタル 教科書体 NK-R","Hiragino Sans","Hiragino Kaku Gothic ProN","Noto Sans JP",sans-serif;
+    background:var(--bg); color:var(--ink); line-height:1.7; font-size:17px; -webkit-font-smoothing:antialiased;
+  }
+  .wrap{max-width:560px; margin:0 auto; padding:18px 16px 60px;}
+  h1{font-size:25px; margin:6px 0 2px; font-weight:800;}
+  h2{font-size:20px; margin:24px 0 6px; font-weight:800;}
+  p{margin:8px 0;}
+  .pill{display:inline-block; background:var(--acc); color:#fff; font-weight:800; font-size:13px; padding:4px 12px; border-radius:999px;}
+  .card{background:var(--card); border:1.5px solid var(--line); border-radius:16px; padding:16px; margin:12px 0;}
+  .note{background:var(--soft); border-radius:14px; padding:12px 14px; font-size:14.5px;}
+  .note b{color:#A8603F;}
+  .btn{display:block; width:100%; border:none; border-radius:14px; padding:16px; font-size:19px; font-weight:800;
+       font-family:inherit; cursor:pointer; margin-top:14px; color:#fff; background:var(--acc);}
+  .btn:disabled{opacity:.4;}
+  .btn.sub{background:#fff; color:var(--ink); border:2px solid var(--line);}
+  .btn.ghost{background:transparent; color:#6b7280; font-size:15px; font-weight:700; margin-top:6px; padding:10px;}
+  .qtag{font-size:13.5px; color:#A8603F; font-weight:800;}
+  .q{margin:2px 0 6px; font-weight:800; font-size:19px; line-height:1.6;}
+  .opts{display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-top:12px;}
+  .opts.one{grid-template-columns:1fr;}
+  .opt{border:2px solid var(--line); background:#fff; border-radius:12px; padding:13px 8px; text-align:center;
+       font-weight:700; font-size:15.5px; font-family:inherit; color:var(--ink); cursor:pointer; line-height:1.5;}
+  .opts.one .opt{text-align:left; padding:13px 14px;}
+  .opt.on{border-color:var(--acc); background:#F7EBE3; color:#8A4A2E;}
+  .prog{height:8px; background:#EAE3D6; border-radius:999px; overflow:hidden; margin:10px 0 2px;}
+  .prog>i{display:block; height:100%; background:var(--acc); width:0%; transition:width .25s;}
+  .center{text-align:center;}
+  .small{font-size:13.5px; color:#6b7280;}
+  .dimrow{margin:12px 0;}
+  .dimhead{display:flex; justify-content:space-between; align-items:baseline; gap:8px; font-weight:800; font-size:15.5px;}
+  .lv{font-size:13px; font-weight:800; padding:2px 10px; border-radius:999px; background:var(--soft); white-space:nowrap;}
+  .bar{height:14px; background:#EAE3D6; border-radius:999px; overflow:hidden; margin-top:4px;}
+  .bar>i{display:block; height:100%; border-radius:999px;}
+  .chip{display:inline-block; background:#E9F2E6; color:#3f6b4f; border-radius:999px; padding:2px 10px; font-weight:800; font-size:12.5px; margin-right:6px;}
+  .chip.g{background:#F7EBE3; color:#8A4A2E;}
+  .item{border-left:5px solid var(--sage); background:#F4F8F2; border-radius:10px; padding:10px 12px; margin:8px 0; font-size:16px;}
+  .item.g{border-left-color:var(--acc); background:#FBF3EE;}
+  .item .mk{font-weight:800; margin-right:4px;}
+  .step{font-size:15px; margin-top:4px;}
+  .step b{color:#A8603F;}
+  .typebox{background:#F7EBE3; border:2px solid var(--acc); border-radius:16px; padding:14px 16px; margin:12px 0;}
+  .typebox .t{font-size:21px; font-weight:800;}
+  .dots{letter-spacing:3px; font-size:18px;}
+  .stepbtn{display:block; width:100%; text-align:left; border:2px solid var(--line); background:#fff; border-radius:12px;
+       padding:12px 14px; margin:8px 0; font-family:inherit; font-size:15.5px; color:var(--ink); font-weight:700; cursor:pointer; line-height:1.6;}
+  .stepbtn.on{border-color:var(--acc); background:#F7EBE3;}
+  .mystep{border:3px solid var(--acc); border-radius:14px; padding:12px 14px; margin-top:10px; background:#fff; font-weight:800;}
+  svg{display:block; margin:6px auto; max-width:100%;}
+  .hide{display:none;}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <section id="intro">
+    <span class="pill">じぶん発見ワーク</span>
+    <h1>今の 自分を 知ってみよう</h1>
+    <p>21の しつもんに こたえると、あなたが <b>「できている こと」</b>と <b>「次に やってみる 一歩」</b>が、具体的に 見えます。（5〜7分）</p>
+    <div class="note">
+      <p style="margin:0 0 4px"><b>安心して ください</b></p>
+      <p style="margin:3px 0">・正解は ありません。<b>今の 自分を 知るだけ</b>です。</p>
+      <p style="margin:3px 0">・答えは <b>このスマホの 中だけ</b>に 保存されます。<b>どこにも 送られません。</b></p>
+      <p style="margin:3px 0">・答えたくない しつもんは「とばす」で OK。いつでも やめられます。</p>
+    </div>
+    <div class="card" style="padding:12px 16px">
+      <label class="small" for="nick">ニックネーム（書かなくても OK）</label>
+      <input id="nick" type="text" placeholder="例：みどり" maxlength="12"
+        style="width:100%; font-size:17px; font-family:inherit; padding:10px; border:2px solid var(--line); border-radius:10px; margin-top:6px; background:#fff; color:var(--ink);">
+    </div>
+    <button class="btn" onclick="startQuiz()">はじめる</button>
+    <button class="btn ghost" id="lastBtn" onclick="showLast()"></button>
+  </section>
+
+  <section id="quiz" class="hide">
+    <div class="prog"><i id="progBar"></i></div>
+    <p class="small center" id="progTxt"></p>
+    <div class="card" id="qcard"></div>
+    <button class="btn" id="nextBtn" onclick="nextQ()" disabled>つぎへ</button>
+    <button class="btn ghost" onclick="skipQ()">この しつもんは とばす</button>
+    <button class="btn ghost" onclick="prevQ()">← もどる</button>
+  </section>
+
+  <section id="result" class="hide">
+    <span class="pill">けっか</span>
+    <h1 id="rHello">あなたの じぶんマップ</h1>
+    <p class="small">番号は、ワークシートの「ワーク2」の ①〜④と 同じです。</p>
+
+    <h2>① あなたの 持ち味</h2>
+    <p class="small">→ ワークシート ワーク2の ① に 写す</p>
+    <div class="typebox" id="typebox"></div>
+
+    <h2>② あなたが できている こと</h2>
+    <p class="small">→ ワーク2の ② に 3つ 写す（これが「しょうこ」）</p>
+    <div id="strong"></div>
+
+    <div id="styleWrap">
+      <h2>③ あなたの 伝え方の けいこう</h2>
+      <p class="small">→ ワーク2の ③ で ○を つける</p>
+      <div class="card" id="style"></div>
+    </div>
+
+    <h2>④ のびる ところと、次の 一歩</h2>
+    <p class="small">→ ワーク2の ④ に 1つ 写す。よわさ ではなく、<b>これから 育てられる 力</b>です。</p>
+    <div id="grow"></div>
+
+    <h2>★ 私の 一歩を えらぶ</h2>
+    <p class="small">やって みたい ものを 1つ タップ。→ ワークシート ワーク4の ★ に 書く</p>
+    <div id="steps"></div>
+    <div id="mystep"></div>
+
+    <h2>6つの 力の ようす</h2>
+    <div class="card center">
+      <div id="radar"></div>
+      <p class="small">6つの 力の バランス（今の 自分）</p>
+    </div>
+    <div class="card" id="bars"></div>
+
+    <div id="compareWrap" class="hide">
+      <h2>前回からの 変化</h2>
+      <div class="card" id="compare"></div>
+    </div>
+
+    <button class="btn" onclick="saveResult()">この 結果を 保存する</button>
+    <button class="btn sub" onclick="location.reload()">さいしょに もどる</button>
+    <button class="btn ghost" onclick="clearAll()">保存した データを ぜんぶ 消す</button>
+    <p class="small center" id="saveMsg"></p>
+  </section>
+</div>
+
+<script>
+/* ===== 6つの力 ===== */
+var DIMS=[
+  {name:"自分を 知る力",        short:"自分を知る",   color:"#8FB8DE", type:"気づき",     desc:"自分の 気持ちや 心地よさに 気づける 人。"},
+  {name:"ちがいを 受けとめる力", short:"受けとめる",   color:"#E3C566", type:"受けとめ",   desc:"相手の『ふつう』を 大切に できる 人。"},
+  {name:"切り分ける力",          short:"切り分け",     color:"#8DBE86", type:"切り分け",   desc:"相手の 問題と 自分の 問題を 分けて 考えられる 人。"},
+  {name:"ひとりごとを 整える力", short:"ひとりごと",   color:"#B9A6D6", type:"切りかえ",   desc:"心の 言葉を 切りかえて、自分を 立て直せる 人。"},
+  {name:"伝える力",              short:"伝える",       color:"#CE8468", type:"伝え",       desc:"自分の 気持ちを 言葉に して とどけられる 人。"},
+  {name:"自分を 信じる力",       short:"自分を信じる", color:"#6FA57A", type:"チャレンジ", desc:"『やって みよう』と 一歩 ふみ出せる 人。"}
+];
+/* ===== 行動レベルの しつもん 18（q=しつもん / s=強みの言葉 / g=次の一歩）===== */
+var ITEMS=[
+ {d:0,q:"自分が いま どんな 気持ちか、気づける。",s:"自分の 気持ちに 気づける。",g:"1日 1回、今の 気持ちに 名前を つけてみる（うれしい・モヤモヤ など）。"},
+ {d:1,q:"相手にも 相手の『ふつう』が あると 思える。",s:"相手の『ふつう』を 大切に 思える。",g:"『この人の ふつうは なんだろう?』と 想像して みる。"},
+ {d:2,q:"相手の 問題と 自分の 問題を、分けて 考えられる。",s:"相手の 問題と 自分の 問題を 分けられる。",g:"モヤモヤ したら『これは だれの 問題?』と 分けて みる。"},
+ {d:3,q:"イヤな 気持ちの とき、心の 言葉を 切りかえられる。",s:"心の 言葉を 切りかえられる。",g:"『どうせ…』が 出たら『〜かも』に 言いかえて みる。"},
+ {d:4,q:"自分の 気持ちを『私は〜』で 伝えられる。",s:"『私は〜』で 気持ちを 伝えられる。",g:"『私は うれしい』『私は こまった』を、1日 ひとつ 言って みる。"},
+ {d:5,q:"『私なら、関われる・伝えられる』と 思える。",s:"『私なら できる』と 思える。",g:"『私なら できる』と、心の中で 言って みる。"},
+ {d:0,q:"人との 心地よい 距離（近さ）が、自分で 分かる。",s:"自分の 心地よい 距離を 知って いる。",g:"『この 距離は 楽かな?』と、自分に 聞いて みる。"},
+ {d:1,q:"考えが ちがっても『そういう人も いる』と 思える。",s:"ちがう 考えを 受けとめられる。",g:"ちがう 意見を 聞いたら、まず 心で『なるほど』と 言って みる。"},
+ {d:2,q:"相手の 言葉に すぐ 流されず、少し 立ち止まれる。",s:"ひと呼吸 おいて 考えられる。",g:"言われて ドキッと したら、ゆっくり 3つ 数えて みる。"},
+ {d:3,q:"失敗 しても、自分を 責めすぎずに いられる。",s:"失敗 した 自分にも やさしく できる。",g:"失敗 したら『ここまでは できた』を ひとつ 見つける。"},
+ {d:4,q:"こまった とき、『手伝って』『教えて』と 言える。",s:"助けを 求める ことが できる。",g:"小さな ことで『これ 教えて』と 言って みる。"},
+ {d:5,q:"新しい やり方を『やって みよう』と 思える。",s:"新しい ことに ふみ出せる。",g:"いつもと ちがう ことを、小さく ひとつ やって みる。"},
+ {d:0,q:"言われて うれしい 言葉・イヤな 言葉が、自分で 分かる。",s:"自分に とって うれしい 言葉・イヤな 言葉を 知って いる。",g:"うれしかった 言葉を ひとつ、メモして みる。"},
+ {d:1,q:"相手の 言い方が きつくても、『悪気は ないかも』と 考えられる。",s:"言い方と 気持ちを 分けて 見られる。",g:"『伝えたかった ことは 何だろう?』と 考えて みる。"},
+ {d:2,q:"相手の きげんが 悪くても、『自分の せいだ』と 決めつけない。",s:"相手の きげんと 自分を 切りはなせる。",g:"『相手の きげんは 相手の もの』と 心で 言って みる。"},
+ {d:3,q:"自分に『だいじょうぶ』『よく やってる』と 声を かけられる。",s:"自分を はげます 言葉を もって いる。",g:"寝る前に『今日も よく やった』と 言って みる。"},
+ {d:4,q:"『ありがとう』『ごめんね』を 言葉に できる。",s:"感謝や おわびを 言葉に できる。",g:"今日、だれかに『ありがとう』を ひとつ 伝える。"},
+ {d:5,q:"うまく いかなくても、『次は こうしよう』と 考えられる。",s:"次に つなげて 考えられる。",g:"うまく いかなかった ことに『次は ○○』を ひとつ 決める。"}
+];
+/* ===== 場面の しつもん 3（伝え方の けいこう：G=がまん / K=きつい / T=大切に）===== */
+var SCENES=[
+ {q:"友だちに 貸した ペンが、まだ 返って こない。あなたは?",
+  o:[["何も 言わずに 待つ","G"],["『あのペン、今度 返して くれると うれしいな』と 言う","T"],["『早く 返してよ』と 言う","K"]]},
+ {q:"話し合いで、自分と ちがう 意見が 出た。あなたは?",
+  o:[["『それは ちがうよ』と 強く 言う","K"],["自分の 意見は 言わないで おく","G"],["『なるほど。私は こう 思うんだ』と 言う","T"]]},
+ {q:"つかれて いる 日に、あそびに さそわれた。あなたは?",
+  o:[["『さそって くれて ありがとう。今日は 休みたいな』と 言う","T"],["『むり』と だけ 言う","K"],["ことわれずに ついて 行く","G"]]}
+];
+var STYLE={
+ G:{t:"相手を 思いやる タイプ（がまん 多め）",b:"相手を 大切に できるのは、あなたの 強み。次は、自分の 気持ちも 同じくらい 大切に して みよう。",s:"『私は 〜だと うれしい』を、ひとつ 言って みる。"},
+ K:{t:"はっきり 言える タイプ（ストレート 多め）",b:"自分の 考えを 言葉に できるのは、あなたの 強み。はじめに やわらかい 一言を 足すと、もっと 伝わる。",s:"言う 前に『ごめん、ひとつ いい?』を つけて みる。"},
+ T:{t:"自分も 相手も 大切に できる タイプ",b:"ちょうどいい 伝え方が できて います。それは 大きな 強み。",s:"むずかしい 場面でも『事実→気持ち→お願い』を 使って みる。"},
+ M:{t:"場面で 使い分ける タイプ",b:"場面に よって 伝え方が 変わるのは、自然な こと。相手や 場面を よく 見て いる しょうこです。",s:"『大切に 伝える』を 使える 場面を、ひとつ ふやして みる。"}
+};
+var OPTS=[["よく あてはまる",4],["まあ あてはまる",3],["あまり",2],["あてはまらない",1]];
+var NI=ITEMS.length, NS=SCENES.length, TOTAL=NI+NS;
+var STORE="jikoRikai_v2";
+
+var ans=[], sty=[], cur=0, entry=null, savedIdx=-1;
+function resetAns(){ ans=[]; sty=[]; for(var i=0;i<NI;i++)ans.push(0); for(var j=0;j<NS;j++)sty.push(""); }
+resetAns();
+function $(id){ return document.getElementById(id); }
+
+(function(){
+  var h=load(), b=$("lastBtn");
+  if(h.length){ b.textContent="前回の 結果を 見る（"+h.length+"回ぶん 保存ずみ）"; } else { b.style.display="none"; }
+})();
+
+/* ===== しつもん ===== */
+function startQuiz(){ resetAns(); cur=0; show("quiz"); renderQ(); }
+function answered(i){ return i<NI ? ans[i]!==0 : sty[i-NI]!==""; }
+function renderQ(){
+  $("progBar").style.width=(cur/TOTAL*100)+"%";
+  $("progTxt").textContent=(cur+1)+" / "+TOTAL;
+  var h="";
+  if(cur<NI){
+    var it=ITEMS[cur];
+    h+='<div class="qtag">'+DIMS[it.d].name+'</div><div class="q">'+it.q+'</div><div class="opts">';
+    for(var i=0;i<OPTS.length;i++){
+      h+='<button class="opt'+(ans[cur]===OPTS[i][1]?' on':'')+'" onclick="pick('+OPTS[i][1]+')">'+OPTS[i][0]+'</button>';
+    }
+    h+='</div>';
+  }else{
+    var sc=SCENES[cur-NI];
+    h+='<div class="qtag">場面で 考える（'+(cur-NI+1)+' / '+NS+'）※架空の 場面です</div><div class="q">'+sc.q+'</div><div class="opts one">';
+    for(var k=0;k<sc.o.length;k++){
+      h+='<button class="opt'+(sty[cur-NI]===sc.o[k][1]?' on':'')+'" onclick="pickS('+k+')">'+sc.o[k][0]+'</button>';
+    }
+    h+='</div><p class="small" style="margin-bottom:0">いちばん 近い ものを えらぼう。どれも「まちがい」では ありません。</p>';
+  }
+  $("qcard").innerHTML=h;
+  $("nextBtn").disabled=!answered(cur);
+  $("nextBtn").textContent=(cur===TOTAL-1)?"けっかを 見る":"つぎへ";
+}
+function pick(v){ ans[cur]=v; renderQ(); }
+function pickS(k){ sty[cur-NI]=SCENES[cur-NI].o[k][1]; renderQ(); }
+function advance(){ if(cur<TOTAL-1){ cur++; renderQ(); window.scrollTo(0,0); } else { finish(); } }
+function nextQ(){ if(answered(cur)) advance(); }
+function skipQ(){ if(cur<NI){ ans[cur]=-1; } else { sty[cur-NI]="-"; } advance(); }
+function prevQ(){ if(cur>0){ cur--; renderQ(); } else { show("intro"); } }
+
+/* ===== 採点 ===== */
+function dimScores(a){
+  var out=[];
+  for(var d=0;d<DIMS.length;d++){
+    var s=0,c=0;
+    for(var i=0;i<NI;i++){ if(ITEMS[i].d===d && a[i]>0){ s+=a[i]; c++; } }
+    out.push(c? Math.round((s/c-1)/3*100) : null);
+  }
+  return out;
+}
+function level(v){ if(v===null) return "みかいとう"; return v>=67?"とくい": (v>=34?"そだち中":"これから"); }
+
+function finish(){
+  entry={ date:new Date().toISOString().slice(0,10), nick:($("nick").value||"").trim(), ans:ans.slice(), sty:sty.slice(), step:"" };
+  savedIdx=-1;
+  var h=load();
+  render(entry, h.length? h[h.length-1] : null);
+}
+
+/* ===== けっか表示 ===== */
+function render(e, prev){
+  show("result");
+  $("rHello").textContent = e.nick ? (e.nick+" さんの じぶんマップ") : "あなたの じぶんマップ";
+  $("saveMsg").textContent="";
+  var sc=dimScores(e.ans);
+
+  /* タイプ */
+  var order=[];
+  for(var d=0;d<sc.length;d++){ if(sc[d]!==null) order.push({d:d,v:sc[d]}); }
+  order.sort(function(a,b){ return b.v-a.v; });
+  var tb="";
+  if(order.length>=2){
+    tb=
+       '<div class="t">「'+DIMS[order[0].d].type+' × '+DIMS[order[1].d].type+'」タイプ</div>'+
+       '<p style="margin:6px 0 0">'+DIMS[order[0].d].desc+'<br>'+DIMS[order[1].d].desc+'</p>';
+  }else{
+    tb='<div class="t">じぶんマップ</div><p style="margin:6px 0 0">答えた ぶんだけで、マップを つくりました。</p>';
+  }
+  $("typebox").innerHTML=tb;
+
+  drawRadar(sc);
+
+  /* ① 具体的な 強み（項目レベル）*/
+  var s4=[], s3=[], low=[], mid=[];
+  for(var i=0;i<NI;i++){
+    var v=e.ans[i];
+    if(v===4) s4.push(i); else if(v===3) s3.push(i); else if(v===2||v===1) low.push(i);
+  }
+  low.sort(function(a,b){ return e.ans[a]-e.ans[b]; });
+  var sh="";
+  var showS=s4.slice(0,6);
+  for(var a=0;a<showS.length;a++){ sh+=itemHtml(showS[a],"◎","",false); }
+  var rest=6-showS.length;
+  for(var b=0;b<s3.length && b<Math.min(rest,3);b++){ sh+=itemHtml(s3[b],"○","（できつつ ある）",false); }
+  if(!sh){
+    sh='<div class="item">まだ「これから」が 多いようです。それは、<b>のびしろが たくさん ある</b>と いう こと。ここまで 正直に 答えられた ことが、もう ひとつの 強みです。</div>';
+  }else{
+    sh='<p class="small" style="margin:4px 0">◎＝よく できている　○＝できつつ ある</p>'+sh;
+  }
+  $("strong").innerHTML=sh;
+
+  /* ② のびる ところ＋次の一歩 */
+  var gl=low.slice(0,3), gh="", cand=[];
+  if(gl.length===0){
+    gl=s3.slice(-2);
+    if(gl.length){ gh+='<p class="small">大きく こまって いる ところは 見つかりませんでした。さらに のばすなら:</p>'; }
+  }
+  for(var g=0;g<gl.length;g++){
+    var it=ITEMS[gl[g]];
+    gh+='<div class="item g"><span class="chip g">'+DIMS[it.d].short+'</span><br>'+it.q+
+        '<div class="step"><b>次の 一歩 →</b> '+it.g+'</div></div>';
+    cand.push(it.g);
+  }
+  if(!gh){ gh='<div class="item g">どの 力も バランスよく 育って います。とくいな 力を、だれかの ために 使って みよう。</div>'; }
+  $("grow").innerHTML=gh;
+
+  /* ③ 伝え方の けいこう */
+  var cnt={G:0,K:0,T:0}, n=0;
+  for(var j=0;j<NS;j++){ var t=e.sty[j]; if(t==="G"||t==="K"||t==="T"){ cnt[t]++; n++; } }
+  if(n===0){ $("styleWrap").classList.add("hide"); }
+  else{
+    $("styleWrap").classList.remove("hide");
+    var key="M";
+    if(cnt.T>cnt.G && cnt.T>cnt.K) key="T"; else if(cnt.G>cnt.T && cnt.G>cnt.K) key="G"; else if(cnt.K>cnt.T && cnt.K>cnt.G) key="K";
+    var st=STYLE[key];
+    var dots=function(c){ var s=""; for(var x=0;x<NS;x++){ s+= x<c?"●":"○"; } return s; };
+    $("style").innerHTML='<div style="font-weight:800;font-size:18px">'+st.t+'</div>'+
+      '<p>'+st.b+'</p>'+
+      '<p class="small" style="margin:8px 0 2px">3つの 場面で えらんだ 伝え方</p>'+
+      '<div>大切に　<span class="dots" style="color:#5E8F68">'+dots(cnt.T)+'</span></div>'+
+      '<div>がまん　<span class="dots" style="color:#8793A1">'+dots(cnt.G)+'</span></div>'+
+      '<div>きつい　<span class="dots" style="color:#CE8468">'+dots(cnt.K)+'</span></div>'+
+      '<div class="step" style="margin-top:8px"><b>次の 一歩 →</b> '+st.s+'</div>';
+    cand.push(st.s);
+  }
+
+  /* ④ 6つの力 */
+  var ps = prev ? dimScores(prev.ans) : null;
+  var bh="";
+  for(var d2=0;d2<DIMS.length;d2++){
+    var v2=sc[d2], delta="";
+    if(ps && v2!==null && ps[d2]!==null){
+      var dd=v2-ps[d2];
+      delta = dd>0 ? ' <span style="color:#5E8F68">▲ のびた</span>' : (dd<0 ? ' <span style="color:#8793A1">▽</span>' : ' <span style="color:#9aa">→</span>');
+    }
+    bh+='<div class="dimrow"><div class="dimhead"><span>'+DIMS[d2].name+delta+'</span><span class="lv">'+level(v2)+'</span></div>'+
+        '<div class="bar"><i style="width:'+(v2===null?0:Math.max(v2,4))+'%;background:'+DIMS[d2].color+'"></i></div></div>';
+  }
+  bh+='<p class="small" style="margin-bottom:0">とくい／そだち中／これから は、今の ようす。日に よって 変わります。</p>';
+  $("bars").innerHTML=bh;
+
+  /* ⑤ 前回との 変化（項目レベル）*/
+  if(prev){
+    var ups=[];
+    for(var q=0;q<NI;q++){ if(e.ans[q]>0 && prev.ans[q]>0 && e.ans[q]>prev.ans[q]) ups.push(q); }
+    var ch="";
+    if(ups.length){
+      ch+='<p style="margin-top:0"><b>前より できるように なった こと</b></p>';
+      for(var u=0;u<ups.length && u<4;u++){ ch+='<div class="item"><span class="mk">▲</span>'+ITEMS[ups[u]].s+'</div>'; }
+    }else{
+      ch+='<p style="margin:0">大きな 変化が なくても だいじょうぶ。つづけて 自分を 見つめる ことが、力に なります。</p>';
+    }
+    if(prev.step){ ch+='<p class="small" style="margin-bottom:0">前回 えらんだ 一歩：「'+esc(prev.step)+'」 ― やって みて どうだった?</p>'; }
+    $("compare").innerHTML=ch;
+    $("compareWrap").classList.remove("hide");
+  }else{ $("compareWrap").classList.add("hide"); }
+
+  /* ★ 私の一歩 */
+  window.__cand=cand;
+  var sb="";
+  for(var c2=0;c2<cand.length;c2++){
+    sb+='<button class="stepbtn'+(e.step===cand[c2]?' on':'')+'" onclick="pickStep('+c2+')">'+cand[c2]+'</button>';
+  }
+  $("steps").innerHTML=sb;
+  showMyStep(e.step);
+}
+function itemHtml(i,mark,suffix,g){
+  var it=ITEMS[i];
+  return '<div class="item'+(g?' g':'')+'"><span class="chip">'+DIMS[it.d].short+'</span><br><span class="mk">'+mark+'</span>'+it.s+
+         (suffix?'<span class="small"> '+suffix+'</span>':'')+'</div>';
+}
+function esc(s){ return String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;"); }
+function showMyStep(s){
+  $("mystep").innerHTML = s ? '<div class="mystep"><span class="small" style="color:#8A4A2E">私の 一歩</span><br>'+esc(s)+'</div>' : "";
+}
+function pickStep(k){
+  if(!entry) return;
+  entry.step=window.__cand[k];
+  var bs=$("steps").children || [];
+  for(var i=0;i<bs.length;i++){ bs[i].className = "stepbtn"+(i===k?" on":""); }
+  showMyStep(entry.step);
+  if(savedIdx>=0){ var h=load(); if(h[savedIdx]){ h[savedIdx].step=entry.step; store(h); } }
+}
+
+/* ===== レーダー（自前SVG）===== */
+function drawRadar(sc){
+  var N=6,cx=160,cy=150,R=100, s='<svg width="320" height="300" viewBox="0 0 320 300" role="img" aria-label="6つの力のレーダー">';
+  for(var g=1;g<=4;g++){
+    var pts=[];
+    for(var i=0;i<N;i++){ var a=Math.PI*2*i/N-Math.PI/2, r=R*g/4; pts.push((cx+r*Math.cos(a)).toFixed(1)+","+(cy+r*Math.sin(a)).toFixed(1)); }
+    s+='<polygon points="'+pts.join(" ")+'" fill="none" stroke="#DDD5C6" stroke-width="1.5"/>';
+  }
+  for(var j=0;j<N;j++){
+    var a2=Math.PI*2*j/N-Math.PI/2;
+    s+='<line x1="'+cx+'" y1="'+cy+'" x2="'+(cx+R*Math.cos(a2)).toFixed(1)+'" y2="'+(cy+R*Math.sin(a2)).toFixed(1)+'" stroke="#DDD5C6" stroke-width="1.5"/>';
+    var lx=cx+(R+16)*Math.cos(a2), ly=cy+(R+16)*Math.sin(a2);
+    var anc=Math.abs(Math.cos(a2))<0.3?"middle":(Math.cos(a2)>0?"start":"end");
+    s+='<text x="'+lx.toFixed(1)+'" y="'+(ly+5).toFixed(1)+'" font-size="13" font-weight="700" fill="#2F3A4A" text-anchor="'+anc+'">'+DIMS[j].short+'</text>';
+  }
+  var dp=[];
+  for(var k=0;k<N;k++){ var a3=Math.PI*2*k/N-Math.PI/2, v=sc[k]===null?0:sc[k], r3=R*Math.max(v,5)/100; dp.push((cx+r3*Math.cos(a3)).toFixed(1)+","+(cy+r3*Math.sin(a3)).toFixed(1)); }
+  s+='<polygon points="'+dp.join(" ")+'" fill="rgba(206,132,104,0.32)" stroke="#CE8468" stroke-width="3"/>';
+  for(var m=0;m<N;m++){ var p=dp[m].split(","); s+='<circle cx="'+p[0]+'" cy="'+p[1]+'" r="4.5" fill="#CE8468"/>'; }
+  $("radar").innerHTML=s+'</svg>';
+}
+
+/* ===== 保存（このスマホの中だけ・送信なし）===== */
+function load(){ try{ var h=JSON.parse(localStorage.getItem(STORE)||"[]"); return Array.isArray(h)?h:[]; }catch(e){ return []; } }
+function store(h){ localStorage.setItem(STORE, JSON.stringify(h)); }
+function saveResult(){
+  if(!entry) return;
+  try{
+    var h=load();
+    if(savedIdx>=0 && h[savedIdx]){ h[savedIdx]=entry; } else { h.push(entry); savedIdx=h.length-1; }
+    store(h);
+    $("saveMsg").textContent="保存しました（このスマホの 中だけ）。";
+  }catch(e){ $("saveMsg").textContent="この ブラウザでは 保存できませんでした。結果を ワークシートに 書きうつして ください。"; }
+}
+function clearAll(){
+  if(confirm("保存した データを ぜんぶ 消しますか?")){ try{ localStorage.removeItem(STORE); }catch(e){} savedIdx=-1; $("saveMsg").textContent="消しました。"; }
+}
+function showLast(){
+  var h=load(); if(!h.length) return;
+  entry=h[h.length-1]; savedIdx=h.length-1;
+  render(entry, h.length>=2 ? h[h.length-2] : null);
+}
+function show(id){
+  var ids=["intro","quiz","result"];
+  for(var i=0;i<ids.length;i++){ $(ids[i]).classList.add("hide"); }
+  $(id).classList.remove("hide");
+  window.scrollTo(0,0);
+}
+</script>
+</body>
+</html>
